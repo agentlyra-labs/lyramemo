@@ -46,6 +46,10 @@ test("skill proposals require corroboration and separate approval", async () => 
     const receipt = {context:"project",result:"passed",reviewed:true};
     assert.throws(()=>store.decideProposal(proposal.id,"approved",{...receipt,evidenceId:"test:one"}));
     assert.equal(store.decideProposal(proposal.id,"approved",{...receipt,evidenceId:"test:three"}).status,"approved");
+    assert.equal(store.approvedSkills("project")[0].id,proposal.id);
+    assert.deepEqual(store.approvedSkills("other"),[]);
+    store.archive(first.id);
+    assert.deepEqual(store.approvedSkills("project"),[]);
   } finally { store.close(); await rm(root,{recursive:true,force:true}); }
 });
 
