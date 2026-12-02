@@ -53,6 +53,12 @@ export function proposalActions(db, transaction) {
         return get(id);
       });
     },
+    approvedSkills(context) {
+      if (!safeContext(context)) return [];
+      const sources = readSources(db, context);
+      return db.prepare("SELECT * FROM skill_proposals WHERE context=? AND status='approved' ORDER BY decided_at DESC,id LIMIT 100").all(context)
+        .map(present).filter(p => p.receipt && p.sources.every(s => sources.some(r => r.id === s.id && r.revision === s.revision && r.evidenceId === s.evidenceId)));
+    },
     proposal: get,
     proposals: () => db.prepare("SELECT * FROM skill_proposals ORDER BY created_at DESC,id LIMIT 100").all().map(present),
     decideProposal(id, decision, evidence) {

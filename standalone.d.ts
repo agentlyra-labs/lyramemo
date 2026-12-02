@@ -34,6 +34,7 @@ export interface MemoryStore {
   propose(context: string, memoryId: string): SkillProposal;
   proposal(id: string): SkillProposal | null;
   proposals(): SkillProposal[];
+  approvedSkills(context: string): SkillProposal[];
   decideProposal(id: string, decision: "approved" | "rejected" | "withdrawn", evidence?: SkillProposalReceipt): SkillProposal;
   close(): void;
   get(id: string): MemoryRecord | null;
