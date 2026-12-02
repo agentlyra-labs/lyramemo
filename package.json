@@ -1,0 +1,37 @@
+{
+  "name": "@naubadnithinkumar/memory-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local SQLite memory, evidence verification and skill proposals",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./standalone.d.ts",
+      "default": "./standalone.js"
+    },
+    "./bridge": "./bridge.js"
+  },
+  "bin": {
+    "memory-engine": "./bridge-cli.js"
+  },
+  "files": [
+    "standalone.js",
+    "standalone.d.ts",
+    "local-store.js",
+    "contract.json",
+    "validation.js",
+    "proposals.js",
+    "bridge.js",
+    "bridge-cli.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naubadnithinkumar/memory-engine.git"
+  }
+}

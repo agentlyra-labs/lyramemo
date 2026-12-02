@@ -1,0 +1,45 @@
+{
+  "version": 4,
+  "applicationId": 1279873601,
+  "types": [
+    "episodic",
+    "semantic",
+    "procedural",
+    "corrective"
+  ],
+  "statuses": [
+    "candidate",
+    "verified",
+    "archived"
+  ],
+  "limits": {
+    "records": 5000,
+    "results": 100,
+    "title": 160,
+    "learning": 4000,
+    "evidence": 16,
+    "id": 128
+  },
+  "adapters": {
+    "coding": {
+      "types": [
+        "corrective"
+      ],
+      "prefix": "test:",
+      "check": "test",
+      "error": "Verification requires a linked passing coding test, a compatibility context, and explicit review."
+    },
+    "practice": {
+      "types": [
+        "corrective",
+        "procedural"
+      ],
+      "prefix": "exercise:",
+      "check": "exercise",
+      "error": "Verification requires a linked passing practice exercise, a compatibility context, and explicit review."
+    }
+  },
+  "migration3": "CREATE TABLE skill_proposals (id TEXT PRIMARY KEY, context TEXT NOT NULL, title TEXT NOT NULL, markdown TEXT NOT NULL, sources TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','withdrawn')), created_at TEXT NOT NULL, decided_at TEXT, receipt TEXT);",
+  "migration2": "ALTER TABLE memories ADD COLUMN verification TEXT; CREATE INDEX memories_verified ON memories(status, updated_at);",
+  "migration": "CREATE TABLE memories (\n  id TEXT PRIMARY KEY,\n  type TEXT NOT NULL,\n  title TEXT NOT NULL,\n  learning TEXT NOT NULL,\n  evidence TEXT NOT NULL,\n  scope TEXT NOT NULL DEFAULT 'project' CHECK (scope = 'project'),\n  status TEXT NOT NULL DEFAULT 'candidate',\n  revision INTEGER NOT NULL DEFAULT 1,\n  created_at TEXT NOT NULL,\n  updated_at TEXT NOT NULL\n);\nCREATE TABLE memory_tombstones (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, deleted_at TEXT NOT NULL);\nCREATE TABLE memory_index_state (id INTEGER PRIMARY KEY CHECK (id = 1), revision INTEGER NOT NULL, indexed_revision INTEGER NOT NULL);\nINSERT INTO memory_index_state VALUES (1, 0, -1);\nCREATE INDEX memories_status_updated ON memories (status, updated_at DESC);"
+}
