@@ -6,7 +6,7 @@ const operations = new Map([
   ["search", ["query", "limit"]], ["retrieve", ["query", "context", "adapter"]],
   ["verify", ["id", "evidence"]], ["archive", ["id"]], ["stats", []],
   ["consolidate", ["context"]], ["propose", ["context", "memoryId"]],
-  ["proposal", ["id"]], ["proposals", []], ["decideProposal", ["id", "decision", "evidence"]]
+  ["approvedSkills", ["context"]], ["proposal", ["id"]], ["proposals", []], ["decideProposal", ["id", "decision", "evidence"]]
 ]);
 export async function dispatchMemoryRequest(request, root = process.cwd()) {
   if (request?.version !== 1 || !operations.has(request.operation)) throw new Error("Unsupported memory protocol or operation.");
