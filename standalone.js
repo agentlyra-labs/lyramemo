@@ -1,1 +1,1 @@
-export { openLocalMemoryStore } from "./local-store.js";
+export { extractExecutionCandidates, openLocalMemoryStore } from "./local-store.js";

@@ -49,3 +49,4 @@ export interface MemoryStore {
   forget(id: string): boolean;
 }
 export function openLocalMemoryStore(root?: string, options?: { forceKeyword?: boolean; namespace?: string }): Promise<MemoryStore>;
+export function extractExecutionCandidates(observations: unknown[]): Array<Pick<MemoryInput, "type" | "title" | "learning">>;

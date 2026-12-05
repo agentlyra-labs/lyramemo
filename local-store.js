@@ -30,6 +30,22 @@ function record(value) {
   };
 }
 
+export function extractExecutionCandidates(values) {
+  if (!Array.isArray(values) || values.length > 8) throw new Error("Supply up to eight execution observations.");
+  const candidates = new Map();
+  for (const value of values) {
+    try {
+      const { type, title, learning } = record({ type: value?.type, title: value?.title, learning: value?.learning });
+      if (eligibleText(title + " " + learning)) {
+        candidates.set(JSON.stringify([type, title, learning]), { type, title, learning });
+      }
+    } catch {
+      // A malformed observation cannot prevent review of the others.
+    }
+  }
+  return [...candidates.values()];
+}
+
 function present(row) {
   return row ? { id: row.id, type: row.type, title: row.title, learning: row.learning,
     evidence: JSON.parse(row.evidence), scope: row.scope, status: row.status, revision: row.revision,
