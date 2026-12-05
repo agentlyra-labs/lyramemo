@@ -40,6 +40,7 @@ export interface MemoryStore {
   get(id: string): MemoryRecord | null;
   list(limit?: number): MemoryRecord[];
   record(value: MemoryInput): MemoryRecord;
+  recordExecution(runId: string, value: MemoryInput): MemoryRecord & { reused?: true };
   search(query: string, limit?: number): MemoryRecord[];
   stats(): { schemaVersion: number; search: "fts5" | "keyword" } & Record<MemoryStatus, number>;
   verify(id: string, evidence: VerificationReceipt & { result: "passed"; reviewed: true }): MemoryRecord;

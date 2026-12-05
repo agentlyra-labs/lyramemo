@@ -115,6 +115,18 @@ export async function openLocalMemoryStore(root = process.cwd(), { forceKeyword 
   try {
     extensions = extension?.({ db, transaction, get, erase, dirty, record, eligibleText, limits, time }) ?? {};
   } catch (error) { db.close(); throw error; }
+  function insertMemory(item) {
+    if (db.prepare("SELECT count(*) AS count FROM memories").get().count >= limits.records) {
+      throw new Error("Memory is full. Forget a record before adding one.");
+    }
+    const id = randomUUID();
+    const now = time();
+    db.prepare("INSERT INTO memories (id,type,title,learning,evidence,created_at,updated_at) VALUES (?,?,?,?,?,?,?)")
+      .run(id, item.type, item.title, item.learning, JSON.stringify(item.evidence), now, now);
+    dirty();
+    return get(id);
+  }
+
   return {
     ...extensions,
     ...proposalActions(db, transaction),
@@ -126,16 +138,25 @@ export async function openLocalMemoryStore(root = process.cwd(), { forceKeyword 
     },
     record(value) {
       const item = record(value);
+      return transaction(() => insertMemory(item));
+    },
+    recordExecution(runId, value) {
+      if (typeof runId !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(runId)) {
+        throw new Error("Supply a local execution identifier.");
+      }
+      const extra = value?.evidence ?? [];
+      if (!Array.isArray(extra)) throw new Error("Evidence must be an array.");
+      const reference = "run:" + runId.toLowerCase();
+      const item = record({ ...value, evidence: [...new Set([reference, ...extra])] });
+      if (!eligibleText(item.title + " " + item.learning)) {
+        throw new Error("Remove credentials or instruction overrides from the learning.");
+      }
       return transaction(() => {
-        if (db.prepare("SELECT count(*) AS count FROM memories").get().count >= limits.records) {
-          throw new Error("Memory is full. Forget a record before adding one.");
-        }
-        const id = randomUUID();
-        const now = time();
-        db.prepare("INSERT INTO memories (id,type,title,learning,evidence,created_at,updated_at) VALUES (?,?,?,?,?,?,?)")
-          .run(id, item.type, item.title, item.learning, JSON.stringify(item.evidence), now, now);
-        dirty();
-        return get(id);
+        const existing = db.prepare(
+          "SELECT id FROM memories WHERE type = ? AND title = ? AND learning = ? AND status != 'archived' " +
+          "AND EXISTS (SELECT 1 FROM json_each(memories.evidence) WHERE value = ?) ORDER BY created_at, id LIMIT 1",
+        ).get(item.type, item.title, item.learning, reference);
+        return existing ? { ...get(existing.id), reused: true } : insertMemory(item);
       });
     },
     search(query, limit = 20) {
