@@ -1,7 +1,9 @@
 {
   "name": "@naubadnithinkumar/memory-engine",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.1",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "description": "Local SQLite memory, evidence verification and skill proposals",
   "engines": {
