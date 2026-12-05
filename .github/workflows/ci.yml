@@ -1,7 +1,8 @@
 name: Memory Engine CI
 on:
+  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, codex/intelligence-consolidation]
   pull_request:
 permissions:
   contents: read
