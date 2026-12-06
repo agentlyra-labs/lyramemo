@@ -27,5 +27,5 @@ jobs:
           cd "$work"
           npm init -y
           npm install --ignore-scripts "$archive"
-          node --input-type=module -e 'import {openLocalMemoryStore} from "@naubadnithinkumar/memory-engine"; const s=await openLocalMemoryStore(); try { if(s.stats().candidate!==0) throw Error("Unexpected records"); } finally {s.close();}'
+          node --input-type=module -e 'import {openLocalMemoryStore} from "@nithin-naubad/memory-engine"; const s=await openLocalMemoryStore(); try { if(s.stats().candidate!==0) throw Error("Unexpected records"); } finally {s.close();}'
           printf '%s' '{"version":1,"operation":"stats"}' | ./node_modules/.bin/memory-engine | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>{if(JSON.parse(s).ok!==true)process.exit(1)})'
