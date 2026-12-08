@@ -92,6 +92,7 @@ export async function openLocalMemoryStore(root = process.cwd(), { forceKeyword 
       if (version < 4) db.exec("PRAGMA user_version = 4");
     });
     db.exec("PRAGMA journal_mode = WAL; PRAGMA secure_delete = ON");
+    db.exec("CREATE TABLE IF NOT EXISTS learning_assessments (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, decision TEXT NOT NULL, reason TEXT NOT NULL, memory_id TEXT)");
     if (!forceKeyword) {
       try {
         db.exec("CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(id UNINDEXED, title, learning)");
@@ -123,6 +124,31 @@ export async function openLocalMemoryStore(root = process.cwd(), { forceKeyword 
     get,
     list(limit = 20) {
       return db.prepare("SELECT * FROM memories ORDER BY updated_at DESC, id LIMIT ?").all(bounded(limit)).map(present);
+    },
+    assessments(limit = 20) {
+      return db.prepare("SELECT * FROM learning_assessments ORDER BY created_at DESC, id LIMIT ?").all(bounded(limit));
+    },
+    qualify(value) {
+      const item = record(value);
+      const q = value.qualification ?? {};
+      return transaction(() => {
+        let reason = "eligible";
+        if (!eligibleText(item.title + " " + item.learning)) reason = "unsafe_content";
+        else if (!item.evidence.length) reason = "missing_evidence";
+        else if (q.novel !== true || q.reusable !== true || q.futureValue !== true) reason = "insufficient_reusable_learning";
+        else if (db.prepare("SELECT 1 FROM memories WHERE status != 'archived' AND lower(trim(learning)) = lower(trim(?))").get(item.learning)) reason = "duplicate";
+        const id = randomUUID(), now = time();
+        let memoryId = null;
+        if (reason === "eligible") {
+          if (db.prepare("SELECT count(*) AS count FROM memories").get().count >= limits.records) throw new Error("Memory is full.");
+          memoryId = randomUUID();
+          db.prepare("INSERT INTO memories (id,type,title,learning,evidence,created_at,updated_at) VALUES (?,?,?,?,?,?,?)").run(memoryId,item.type,item.title,item.learning,JSON.stringify(item.evidence),now,now);
+          dirty();
+        }
+        const decision = memoryId ? "accepted" : "rejected";
+        db.prepare("INSERT INTO learning_assessments VALUES (?,?,?,?,?)").run(id,now,decision,reason,memoryId);
+        return { id, decision, reason, memory: memoryId ? get(memoryId) : null };
+      });
     },
     record(value) {
       const item = record(value);
