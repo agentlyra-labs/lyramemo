@@ -2,7 +2,7 @@ import { openLocalMemoryStore } from "./local-store.js";
 
 // One request per invocation; stdout is reserved for the versioned response.
 const operations = new Map([
-  ["record", ["value"]], ["get", ["id"]], ["list", ["limit"]],
+  ["qualify", ["value"]], ["assessments", ["limit"]], ["record", ["value"]], ["get", ["id"]], ["list", ["limit"]],
   ["search", ["query", "limit"]], ["retrieve", ["query", "context", "adapter"]],
   ["verify", ["id", "evidence"]], ["archive", ["id"]], ["stats", []],
   ["consolidate", ["context"]], ["propose", ["context", "memoryId"]],
