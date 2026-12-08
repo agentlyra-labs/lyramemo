@@ -64,3 +64,20 @@ test("bridge round trips multilingual text and rejects unknown operations", asyn
     assert.equal(run({version:1,operation:"syncBase"}).status,1);
   } finally { await rm(root,{recursive:true,force:true}); }
 });
+
+test("qualification rejects routine changes and duplicates without indexing them", async () => {
+  const root = await mkdtemp(join(tmpdir(),"memory-qualification-"));
+  const store = await openLocalMemoryStore(root);
+  try {
+    const value = {type:"corrective",title:"Counter reset",learning:"Handle independent counters independently.",evidence:["test:one"]};
+    assert.equal(store.qualify(value).reason,"insufficient_reusable_learning");
+    assert.equal(store.list().length,0);
+    const qualified = {...value,qualification:{novel:true,reusable:true,futureValue:true}};
+    assert.equal(store.qualify({...qualified,evidence:[]}).reason,"missing_evidence");
+    assert.equal(store.qualify(qualified).memory.status,"candidate");
+    assert.equal(store.qualify(qualified).reason,"duplicate");
+    assert.equal(store.list().length,1);
+    assert.equal(store.assessments().length,4);
+    assert.deepEqual(store.retrieve("counter","project"),[]);
+  } finally { store.close(); await rm(root,{recursive:true,force:true}); }
+});
