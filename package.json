@@ -1,9 +1,9 @@
 {
-  "name": "@naubadnithinkumar/memory-engine",
+  "name": "lyramemo",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Local SQLite memory, evidence verification and skill proposals",
+  "description": "LyraMemo: local SQLite memory, evidence verification and skill proposals for AI coding agents",
   "engines": {
     "node": ">=22.13.0"
   },
@@ -16,7 +16,7 @@
     "./bridge": "./bridge.js"
   },
   "bin": {
-    "memory-engine": "./bridge-cli.js"
+    "lyramemo": "./bridge-cli.js"
   },
   "files": [
     "standalone.js",
@@ -32,9 +32,16 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/naubadnithinkumar/memory-engine.git"
+    "url": "git+https://github.com/agentlyra-labs/lyramemo.git"
   },
   "scripts": {
     "test": "node --test"
-  }
+  },
+  "keywords": [
+    "lyramemo",
+    "memory",
+    "sqlite",
+    "ai-agents",
+    "lyractx"
+  ]
 }

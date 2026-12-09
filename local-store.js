@@ -54,7 +54,7 @@ async function directory(root, namespace) {
   return path;
 }
 
-export async function openLocalMemoryStore(root = process.cwd(), { forceKeyword = false, namespace = ".memory-engine", extension } = {}) {
+export async function openLocalMemoryStore(root = process.cwd(), { forceKeyword = false, namespace = ".lyramemo", extension } = {}) {
   if (!/^\.[A-Za-z0-9][A-Za-z0-9_-]*$/.test(namespace)) throw new Error("Invalid memory namespace.");
   const dir = await directory(root, namespace);
   const file = join(dir, "memory.db");
@@ -81,7 +81,7 @@ export async function openLocalMemoryStore(root = process.cwd(), { forceKeyword 
     transaction(() => {
       const { user_version: version } = db.prepare("PRAGMA user_version").get();
       const { application_id: app } = db.prepare("PRAGMA application_id").get();
-      if (version > spec.version) throw new Error("Update the memory engine before opening this newer memory database.");
+      if (version > spec.version) throw new Error("Update LyraMemo before opening this newer memory database.");
       if ((app !== 0 && app !== spec.applicationId) || (version !== 0 && app !== spec.applicationId) ||
           (version === 0 && db.prepare("SELECT 1 FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' LIMIT 1").get())) {
         throw new Error("The file is not a compatible memory database.");
