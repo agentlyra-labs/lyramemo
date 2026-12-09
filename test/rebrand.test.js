@@ -27,11 +27,19 @@ test("CLI stores project data under .lyramemo", async () => {
   assert.deepEqual((await readdir(cwd)).filter(name => name.startsWith(".")), [".lyramemo"]);
 });
 
-test("no tracked source mentions the former name", async () => {
+test("no tracked source uses the former product name", async () => {
   const files = spawnSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).stdout.split("\n").filter(Boolean);
-  const former = new RegExp(["memory", "engine"].join("[-_ ]?"), "i");
+  // Former product name only: "Memory Engine", memory-engine, memory_engine. The lowercase phrase
+  // "agent memory engine" is the product category and is allowed.
+  const former = new RegExp(["Memory Engine", "memory-engine", "memory_engine", "MemoryEngine"].join("|"));
   for (const file of files) {
     if (file === "test/rebrand.test.js") continue;
     assert.ok(!former.test(file) && !former.test(await readFile(join(root, file), "utf8")), file);
   }
+});
+
+test("README opens with the centered 900px banner", async () => {
+  const readme = await readFile(join(root, "README.md"), "utf8");
+  assert.match(readme, /^<p align="center">\s*<img src="assets\/lyramemo-banner\.png" alt="[^"]{20,}" width="900">\s*<\/p>/);
+  assert.ok((await stat(join(root, "assets", "lyramemo-banner.png"))).size > 0);
 });

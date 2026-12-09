@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/lyramemo-banner.png" alt="LyraMemo banner: copper lyramemo wordmark with a layered memory-stack logo on a charcoal background. Agent memory engine. Persistent memory for smarter agents." width="900">
+</p>
+
 # LyraMemo
 
 **Persistent memory for smarter agents.**
